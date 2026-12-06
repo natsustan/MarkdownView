@@ -23,7 +23,8 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-markdown.git", from: "0.8.0"),
         .package(url: "https://github.com/raspu/Highlightr.git", from: "2.3.0"),
         .package(url: "https://github.com/mgriebling/SwiftMath.git", from: "1.7.3"),
-        .package(url: "https://github.com/LiYanan2004/RichText.git", from: "1.0.0"),
+        // Prism's fork: link clicks go through the environment's openURL.
+        .package(url: "https://github.com/natsustan/RichText.git", exact: "1.0.1-prism.1"),
     ],
     targets: [
         .target(
