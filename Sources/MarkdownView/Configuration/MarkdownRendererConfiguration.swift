@@ -21,6 +21,11 @@ struct MarkdownRendererConfiguration: Hashable, AllowingModifyThroughKeyPath, Se
     var linkSuffix: AttributedString?
     var listConfiguration: MarkdownListConfiguration = MarkdownListConfiguration()
 
+    /// The space between list items.
+    var listItemSpacing: CGFloat {
+        listConfiguration.itemSpacing ?? componentSpacing
+    }
+
     func resolvedMarkdownURL(for destination: String) -> URL? {
         URL(string: destination, relativeTo: preferredBaseURL)
     }

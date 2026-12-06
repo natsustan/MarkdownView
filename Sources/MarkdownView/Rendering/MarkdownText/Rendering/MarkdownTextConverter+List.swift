@@ -6,42 +6,62 @@ import SwiftUI
 
 extension MarkdownTextConverter {
     func renderList(_ list: MarkdownTextSemanticList) -> TextContent {
-        combineBlocks(list.items.map { renderListItem($0, listDepth: list.depth) })
+        let endSpacing = listEndSpacing ?? configuration.componentSpacing
+        let lastIndex = list.items.indices.last
+        return combineBlocks(list.items.indices.map { index in
+            renderListItem(
+                list.items[index],
+                listDepth: list.depth,
+                spacingAfter: index == lastIndex ? endSpacing : configuration.listItemSpacing
+            )
+        })
     }
 
     func renderListItem(
         _ listItem: MarkdownTextSemanticListItem,
-        listDepth: Int
+        listDepth: Int,
+        spacingAfter: CGFloat? = nil
     ) -> TextContent {
+        // Paragraphs inside an item sit an item's spacing apart; the item's
+        // last paragraph takes the space that follows the item.
+        let itemSpacing = configuration.listItemSpacing
+        let spacingAfter = spacingAfter ?? itemSpacing
         let markerIndentation = CGFloat(listDepth + 1) * configuration.listConfiguration.leadingIndentation
         let bodyIndentation = markerIndentation + configuration.listConfiguration.leadingIndentation
         let listItemParagraphStyle = NSMutableParagraphStyle()
         listItemParagraphStyle.headIndent = bodyIndentation
         listItemParagraphStyle.firstLineHeadIndent = markerIndentation
-        listItemParagraphStyle.paragraphSpacing = configuration.componentSpacing
-        let continuationParagraphStyle = NSMutableParagraphStyle()
-        continuationParagraphStyle.headIndent = bodyIndentation
-        continuationParagraphStyle.firstLineHeadIndent = bodyIndentation
-        continuationParagraphStyle.paragraphSpacing = configuration.componentSpacing
+        listItemParagraphStyle.paragraphSpacing = listItem.trailingBlocks.isEmpty ? spacingAfter : itemSpacing
 
         let listItemAttributes = AttributeContainer([
             .paragraphStyle: listItemParagraphStyle as NSParagraphStyle,
             .font: fonts.body.asPlatformFont
         ])
-        let continuationAttributes = AttributeContainer([
-            .paragraphStyle: continuationParagraphStyle as NSParagraphStyle,
-            .font: fonts.body.asPlatformFont
-        ])
+        func continuationAttributes(spacing: CGFloat) -> AttributeContainer {
+            let paragraphStyle = NSMutableParagraphStyle()
+            paragraphStyle.headIndent = bodyIndentation
+            paragraphStyle.firstLineHeadIndent = bodyIndentation
+            paragraphStyle.paragraphSpacing = spacing
+            return AttributeContainer([
+                .paragraphStyle: paragraphStyle as NSParagraphStyle,
+                .font: fonts.body.asPlatformFont
+            ])
+        }
         let markerContent = makeMarkerContent(
             for: listItem.marker,
             sourceMarkup: listItem.sourceMarkup,
             baseAttributes: listItemAttributes
         )
         let leadingContent = combine(listItem.leadingChildren.map(renderMarkup))
-        let trailingContent = combineBlocks(listItem.trailingBlocks.map { trailingBlock in
-            let content = renderMarkup(trailingBlock)
+        let lastTrailingIndex = listItem.trailingBlocks.indices.last
+        let trailingContent = combineBlocks(listItem.trailingBlocks.indices.map { index in
+            let trailingBlock = listItem.trailingBlocks[index]
+            let spacing = index == lastTrailingIndex ? spacingAfter : itemSpacing
+            var converter = self
+            converter.listEndSpacing = spacing
+            let content = converter.renderMarkup(trailingBlock)
             return trailingBlock is Paragraph
-                ? content.mergingAttributes(continuationAttributes)
+                ? content.mergingAttributes(continuationAttributes(spacing: spacing))
                 : content
         })
 

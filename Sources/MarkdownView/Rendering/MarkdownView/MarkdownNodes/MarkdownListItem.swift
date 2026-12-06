@@ -8,7 +8,7 @@ struct MarkdownListItem: View {
     @Environment(\.markdownElementRenderers) private var elementRenderers
     
     var body: some View {
-        VStack(alignment: .leading, spacing: configuration.componentSpacing) {
+        VStack(alignment: .leading, spacing: configuration.listItemSpacing) {
             ForEach(Array(listItem.children.enumerated()), id: \.offset) { (_, child) in
                 MarkdownViewRenderer(
                     configuration: configuration,

@@ -38,6 +38,19 @@ extension View {
     /// Sets the spacing between top-level rendered markdown components.
     ///
     /// - Parameter spacing: The spacing, in points, between adjacent components.
+    /// Sets the space between the items of a list.
+    ///
+    /// Items sit closer together than paragraphs in many styles. The space
+    /// after a list's last item stays the component spacing, so the list keeps
+    /// its distance from the block that follows.
+    ///
+    /// - Parameter spacing: The space between items, or `nil` to use the component spacing.
+    nonisolated public func markdownListItemSpacing(_ spacing: CGFloat?) -> some View {
+        transformEnvironment(\.markdownRendererConfiguration) { configuration in
+            configuration.listConfiguration.itemSpacing = spacing
+        }
+    }
+
     nonisolated public func markdownComponentSpacing(_ spacing: CGFloat) -> some View {
         transformEnvironment(\.markdownRendererConfiguration) { configuration in
             configuration.componentSpacing = spacing

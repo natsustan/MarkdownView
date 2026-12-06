@@ -22,7 +22,7 @@ struct MarkdownList<List: ListItemContainer>: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: configuration.componentSpacing) {
+        VStack(alignment: .leading, spacing: configuration.listItemSpacing) {
             ForEach(
                 Array(listItemsContainer.listItems.enumerated()),
                 id: \.offset

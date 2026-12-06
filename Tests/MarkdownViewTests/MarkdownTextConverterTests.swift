@@ -343,6 +343,95 @@ struct MarkdownTextConverterTests {
     }
 
     @Test(
+        "Spaces list items apart by the item spacing and ends the list with the component spacing",
+        .tags(.textConversion, .lists)
+    )
+    @MainActor
+    func spacesListItemsByItemSpacing() {
+        let configuration = MarkdownRendererConfiguration()
+            .with(\.componentSpacing, 14)
+            .with(\.listConfiguration.itemSpacing, 6)
+        let textContent = MarkdownViewTestSupport.makeTextContent(
+            markdown: """
+            - First item
+            - Second item
+
+              Second continuation
+              - Nested item
+              - Nested last
+            - Last item
+
+            After the list
+            """,
+            configuration: configuration
+        )
+        let attributedString = NSAttributedString(
+            MarkdownViewTestSupport.attributedString(in: textContent)
+        )
+        func spacing(_ text: String) -> CGFloat? {
+            MarkdownViewTestSupport.paragraphStyle(in: attributedString, matching: text)?.paragraphSpacing
+        }
+
+        #expect(spacing("First item") == 6)
+        #expect(spacing("Second item") == 6)
+        #expect(spacing("Second continuation") == 6)
+        #expect(spacing("Nested item") == 6)
+        // A nested list ends with its item's spacing, not a component's.
+        #expect(spacing("Nested last") == 6)
+        #expect(spacing("Last item") == 14)
+        #expect(spacing("After the list") == 14)
+    }
+
+    @Test(
+        "Ends a nested list in the last item with the component spacing",
+        .tags(.textConversion, .lists)
+    )
+    @MainActor
+    func endsTrailingNestedListWithComponentSpacing() {
+        let configuration = MarkdownRendererConfiguration()
+            .with(\.componentSpacing, 14)
+            .with(\.listConfiguration.itemSpacing, 6)
+        let textContent = MarkdownViewTestSupport.makeTextContent(
+            markdown: """
+            - Parent
+              - Child
+              - Child last
+
+            After the list
+            """,
+            configuration: configuration
+        )
+        let attributedString = NSAttributedString(
+            MarkdownViewTestSupport.attributedString(in: textContent)
+        )
+        func spacing(_ text: String) -> CGFloat? {
+            MarkdownViewTestSupport.paragraphStyle(in: attributedString, matching: text)?.paragraphSpacing
+        }
+
+        #expect(spacing("Parent") == 6)
+        #expect(spacing("Child") == 6)
+        #expect(spacing("Child last") == 14)
+    }
+
+    @Test(
+        "Uses the component spacing between list items by default",
+        .tags(.textConversion, .lists)
+    )
+    @MainActor
+    func listItemSpacingDefaultsToComponentSpacing() {
+        let configuration = MarkdownRendererConfiguration().with(\.componentSpacing, 14)
+        let textContent = MarkdownViewTestSupport.makeTextContent(
+            markdown: "- First item\n- Last item",
+            configuration: configuration
+        )
+        let attributedString = NSAttributedString(
+            MarkdownViewTestSupport.attributedString(in: textContent)
+        )
+        #expect(MarkdownViewTestSupport.paragraphStyle(in: attributedString, matching: "First item")?.paragraphSpacing == 14)
+        #expect(MarkdownViewTestSupport.paragraphStyle(in: attributedString, matching: "Last item")?.paragraphSpacing == 14)
+    }
+
+    @Test(
         "Applies the body font to list content",
         .tags(.textConversion, .lists),
         arguments: BodyFontFixture.allCases

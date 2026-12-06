@@ -21,6 +21,9 @@ struct MarkdownTextConverter: @MainActor MarkupVisitor {
     var blockQuoteStyle: any MarkdownBlockQuoteStyle
     var codeBlockStyle: any MarkdownCodeBlockStyle
     var tableStyle: any MarkdownTableStyle
+    /// The space after the last item of the next list rendered; a list nested
+    /// in an item ends with that item's spacing rather than a component's.
+    var listEndSpacing: CGFloat?
 
     init(
         configuration: MarkdownRendererConfiguration,
