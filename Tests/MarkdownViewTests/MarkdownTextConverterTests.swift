@@ -414,6 +414,33 @@ struct MarkdownTextConverterTests {
     }
 
     @Test(
+        "Spaces headings by their heading paddings, as MarkdownView does",
+        .tags(.textConversion)
+    )
+    @MainActor
+    func spacesHeadingsByHeadingPaddings() {
+        var paddings = HeadingPaddings()
+        paddings[2, .top] = 5
+        paddings[2, .bottom] = 2
+        let converter = MarkdownTextConverter(
+            configuration: MarkdownRendererConfiguration().with(\.componentSpacing, 14),
+            mathContext: nil,
+            elementRenderers: [],
+            fonts: AnyMarkdownFontGroup(.automatic),
+            blockQuoteStyle: DefaultBlockQuoteStyle(),
+            codeBlockStyle: DefaultCodeBlockStyle(),
+            tableStyle: DefaultMarkdownTableStyle(),
+            headingPaddings: paddings
+        )
+        let textContent = converter.makeTextContent(for: Document(parsing: "Intro\n\n## Heading\n\nBody"))
+        let attributedString = NSAttributedString(MarkdownViewTestSupport.attributedString(in: textContent))
+        let heading = MarkdownViewTestSupport.paragraphStyle(in: attributedString, matching: "Heading")
+
+        #expect(heading?.paragraphSpacingBefore == 5)
+        #expect(heading?.paragraphSpacing == 16)
+    }
+
+    @Test(
         "Uses the component spacing between list items by default",
         .tags(.textConversion, .lists)
     )

@@ -21,6 +21,8 @@ struct MarkdownTextConverter: @MainActor MarkupVisitor {
     var blockQuoteStyle: any MarkdownBlockQuoteStyle
     var codeBlockStyle: any MarkdownCodeBlockStyle
     var tableStyle: any MarkdownTableStyle
+    /// Space above and below each heading level, as `MarkdownView` applies it.
+    var headingPaddings: HeadingPaddings
     /// The space after the last item of the next list rendered; a list nested
     /// in an item ends with that item's spacing rather than a component's.
     var listEndSpacing: CGFloat?
@@ -51,8 +53,10 @@ struct MarkdownTextConverter: @MainActor MarkupVisitor {
         fonts: AnyMarkdownFontGroup,
         blockQuoteStyle: any MarkdownBlockQuoteStyle,
         codeBlockStyle: any MarkdownCodeBlockStyle,
-        tableStyle: any MarkdownTableStyle
+        tableStyle: any MarkdownTableStyle,
+        headingPaddings: HeadingPaddings = HeadingPaddings()
     ) {
+        self.headingPaddings = headingPaddings
         self.configuration = configuration
         self.mathContext = mathContext
         self.elementRenderers = elementRenderers
@@ -106,7 +110,8 @@ struct MarkdownTextConverter: @MainActor MarkupVisitor {
             default: .body
         }
         let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.paragraphSpacing = configuration.componentSpacing
+        paragraphStyle.paragraphSpacingBefore = headingPaddings[heading.level, .top]
+        paragraphStyle.paragraphSpacing = configuration.componentSpacing + headingPaddings[heading.level, .bottom]
 
         let headingLevel = AttributeScopes.AccessibilityAttributes
             .HeadingLevelAttribute

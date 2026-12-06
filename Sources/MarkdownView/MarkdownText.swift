@@ -24,6 +24,7 @@ public struct MarkdownText: View {
     @Environment(\.blockQuoteStyle) private var blockQuoteStyle
     @Environment(\.codeBlockStyle) private var codeBlockStyle
     @Environment(\.markdownTableStyle) private var tableStyle
+    @Environment(\.headingPaddings) private var headingPaddings
     
     /// Creates a text-based markdown view for the given markdown source.
     ///
@@ -55,7 +56,8 @@ public struct MarkdownText: View {
                 fonts: fonts,
                 blockQuoteStyle: blockQuoteStyle,
                 codeBlockStyle: codeBlockStyle,
-                tableStyle: tableStyle
+                tableStyle: tableStyle,
+                headingPaddings: headingPaddings
             )
             .makeTextContent(for: parseResult.document)
         }
