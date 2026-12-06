@@ -414,6 +414,31 @@ struct MarkdownTextConverterTests {
     }
 
     @Test(
+        "Copies a table as tab-separated rows with nothing trailing",
+        .tags(.textConversion, .attachments)
+    )
+    @MainActor
+    func copiesTableWithoutTrailingSeparators() throws {
+        let document = Document(parsing: """
+            | Name | Value |
+            | ---- | ----- |
+            | a | 1 |
+            | b | 2 |
+            """)
+        let table = try #require(document.child(at: 0) as? Markdown.Table)
+        let converter = MarkdownTextConverter(
+            configuration: MarkdownRendererConfiguration(),
+            mathContext: nil,
+            elementRenderers: [],
+            fonts: AnyMarkdownFontGroup(.automatic)
+        )
+        let replacements = [converter.attachmentReplacement(for: MarkdownTextAttachment(table))]
+            .compactMap { $0.map { String($0.characters) } }
+
+        #expect(replacements == ["Name\tValue\na\t1\nb\t2"])
+    }
+
+    @Test(
         "Spaces headings by their heading paddings, as MarkdownView does",
         .tags(.textConversion)
     )

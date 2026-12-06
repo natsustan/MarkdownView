@@ -48,6 +48,10 @@ fileprivate extension MarkdownTextConverter {
         }
     }
 
+}
+
+extension MarkdownTextConverter {
+    /// The text an attachment copies as.
     func attachmentReplacement(for attachment: MarkdownTextAttachment) -> AttributedString? {
         switch attachment.markup {
         case let blockQuote as BlockQuote:
@@ -85,13 +89,22 @@ fileprivate extension MarkdownTextConverter {
             return nil
         }
 
-        return rowContainers.reduce(into: AttributedString()) { attributedString, row in
-            for cell in row.cells {
-                attributedString += renderMarkup(cell).attributedString()
-                attributedString += "\t"
+        // Tabs between cells and a newline between rows, with none trailing,
+        // so the copied table pastes into a spreadsheet without an empty
+        // column or row.
+        var result = AttributedString()
+        for (rowIndex, row) in rowContainers.enumerated() {
+            if rowIndex > 0 {
+                result += "\n"
             }
-            attributedString += "\n"
+            for (cellIndex, cell) in Array(row.cells).enumerated() {
+                if cellIndex > 0 {
+                    result += "\t"
+                }
+                result += renderMarkup(cell).attributedString()
+            }
         }
+        return result
     }
 }
 
