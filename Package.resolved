@@ -1,5 +1,5 @@
 {
-  "originHash" : "a1342f68f279016fcfc0517488727c4d0ffe9a2b3e172dbc3cf3860b71d305c1",
+  "originHash" : "5ddb1d7b0cc702d4c47f909c5b3a9268d82c30f5e57d2c56f5a66369a254c43b",
   "pins" : [
     {
       "identity" : "highlightr",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/natsustan/RichText.git",
       "state" : {
-        "revision" : "e17282236933b551d062e09594a8ddc31443e960",
-        "version" : "1.0.1-prism.3"
+        "revision" : "650db610ff6f63a5a22e1d8401cc9b94b726b1c9",
+        "version" : "1.0.1-prism.4"
       }
     },
     {

@@ -24,7 +24,7 @@ let package = Package(
         .package(url: "https://github.com/raspu/Highlightr.git", from: "2.3.0"),
         .package(url: "https://github.com/mgriebling/SwiftMath.git", from: "1.7.3"),
         // Prism's fork: link clicks go through the environment's openURL.
-        .package(url: "https://github.com/natsustan/RichText.git", exact: "1.0.1-prism.3"),
+        .package(url: "https://github.com/natsustan/RichText.git", exact: "1.0.1-prism.4"),
     ],
     targets: [
         .target(
