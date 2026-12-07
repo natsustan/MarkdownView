@@ -660,7 +660,7 @@ struct MarkdownTextConverterTests {
             case .heading:
                 "Title"
             case .softBreak:
-                "First Second"
+                "First\nSecond"
             case .lineBreak:
                 "First\nSecond"
             case .inlineCode:

@@ -177,8 +177,11 @@ struct MarkdownTextConverter: @MainActor MarkupVisitor {
         )
     }
 
+    /// A single newline inside a paragraph stays a line break, as chat
+    /// replies, addresses, and verse expect; a space would also wedge into
+    /// CJK text, which needs none between lines.
     func visitSoftBreak(_ softBreak: SoftBreak) -> TextContent {
-        RichText.Space(1).textContent
+        RichText.LineBreak(1).textContent
     }
 
     func visitLineBreak(_ lineBreak: Markdown.LineBreak) -> TextContent {

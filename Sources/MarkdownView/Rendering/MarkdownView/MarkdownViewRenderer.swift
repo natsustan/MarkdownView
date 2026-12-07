@@ -111,8 +111,10 @@ struct MarkdownViewRenderer: @preconcurrency MarkupVisitor {
         }
     }
     
+    /// A single newline inside a paragraph stays a line break, as in
+    /// `MarkdownTextConverter`.
     func visitSoftBreak(_ softBreak: SoftBreak) -> MarkdownNodeView {
-        MarkdownNodeView(" ")
+        MarkdownNodeView("\n")
     }
     
     func visitThematicBreak(_ thematicBreak: ThematicBreak) -> MarkdownNodeView {
